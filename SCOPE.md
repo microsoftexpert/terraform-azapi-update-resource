@@ -1,4 +1,4 @@
-# SCOPE — tf-mod-azapi-update-resource  (lightweight)
+# SCOPE — terraform-azapi-update-resource  (lightweight)
 
 ## Design intent
 Wrapper around `azapi_update_resource` to **patch a subset of properties on an existing ARM resource**
@@ -16,7 +16,7 @@ module/team. Plan-only authoring; a human applies from CI.
 ## Consumes
 | Input | Type | Source module |
 |---|---|---|
-| resource_id | string (ARM ID) | the module/team that OWNS the target (e.g. `tf-mod-azapi-resource`, an azurerm resource) |
+| resource_id | string (ARM ID) | the module/team that OWNS the target (e.g. `terraform-azapi-resource`, an azurerm resource) |
 
 ## 🔑 Required Azure RBAC Permissions
 Type-dependent (the target type is caller-supplied). The apply identity needs, on the target resource:

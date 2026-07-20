@@ -55,9 +55,9 @@ Whether it's a star, a professional connection, or a coffee, every gesture helps
 ```mermaid
 flowchart LR
  caller["Caller root config<br/>provider azapi + OIDC auth"]:::ext
- res["tf-mod-azapi-resource<br/>creates resources"]:::sib
+ res["terraform-azapi-resource<br/>creates resources"]:::sib
  azurerm["azurerm / other team<br/>owns the target"]:::sib
- upd["tf-mod-azapi-update-resource<br/>THIS · patch existing"]:::this
+ upd["terraform-azapi-update-resource<br/>THIS · patch existing"]:::this
  target["Existing ARM resource<br/>lifecycle owned elsewhere"]:::keystone
  caller --> upd
  res -->|"id as resource_id"| upd
@@ -70,7 +70,7 @@ flowchart LR
  classDef ext fill:#f2f2f2,color:#333333,stroke:#999999,stroke-width:1px;
 ```
 
-> ℹ️ Blue = **this module**. It consumes the **`id`** of a resource created by `tf-mod-azapi-resource`,
+> ℹ️ Blue = **this module**. It consumes the **`id`** of a resource created by `terraform-azapi-resource`,
 > `azurerm`, or another team, and patches a property slice of it.
 
 ---
@@ -155,7 +155,7 @@ Type-dependent (the target type is caller-supplied). The apply identity needs, o
 ## 📁 Module Structure
 
 ```
-tf-mod-azapi-update-resource/
+terraform-azapi-update-resource/
 ├── providers.tf # required_providers (Azure/azapi ~> 2.10) + required_version >= 1.12.0; no provider block
 ├── variables.tf # type, resource_id (target), body (patch subset), sensitive_body, behavior tail
 ├── main.tf # one keystone azapi_update_resource.this; total renderer; dynamic timeouts
@@ -172,7 +172,7 @@ tf-mod-azapi-update-resource/
 
 ```hcl
 module "enforce_tls" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-azapi-update-resource?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-azapi-update-resource?ref=v1.0.0"
 
   type        = "Microsoft.Storage/storageAccounts@2025-06-01"
   resource_id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-casey/providers/Microsoft.Storage/storageAccounts/stcaseyexample001"
@@ -198,7 +198,7 @@ provider "azapi" {
 
 | Input | Type | Source |
 |---|---|---|
-| `resource_id` | `string` (ARM ID) | the module/team that OWNS the target (`tf-mod-azapi-resource`, an azurerm resource) |
+| `resource_id` | `string` (ARM ID) | the module/team that OWNS the target (`terraform-azapi-resource`, an azurerm resource) |
 
 ### Emits
 
@@ -217,7 +217,7 @@ provider "azapi" {
 
 ```hcl
 module "enforce_tls" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-azapi-update-resource?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-azapi-update-resource?ref=v1.0.0"
 
   type        = "Microsoft.Storage/storageAccounts@2025-06-01"
   resource_id = "/subscriptions/.../resourceGroups/rg-casey/providers/Microsoft.Storage/storageAccounts/stcasey001"
@@ -231,7 +231,7 @@ module "enforce_tls" {
 
 ```hcl
 module "net_deny" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-azapi-update-resource?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-azapi-update-resource?ref=v1.0.0"
 
   type        = "Microsoft.Storage/storageAccounts@2025-06-01"
   resource_id = module.storage.id
@@ -253,7 +253,7 @@ module "net_deny" {
 
 ```hcl
 module "entra_only" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-azapi-update-resource?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-azapi-update-resource?ref=v1.0.0"
 
   type        = "Microsoft.Storage/storageAccounts@2025-06-01"
   resource_id = module.storage.id
@@ -267,7 +267,7 @@ module "entra_only" {
 
 ```hcl
 module "retag" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-azapi-update-resource?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-azapi-update-resource?ref=v1.0.0"
 
   type        = "Microsoft.Storage/storageAccounts@2025-06-01"
   resource_id = module.storage.id
@@ -291,7 +291,7 @@ module "retag" {
 
 ```hcl
 module "rotate_admin_password" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-azapi-update-resource?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-azapi-update-resource?ref=v1.0.0"
 
   type        = "Microsoft.Sql/servers@2023-08-01-preview"
   resource_id = module.sql_server.id
@@ -313,7 +313,7 @@ module "rotate_admin_password" {
 
 ```hcl
 module "patch_by_pieces" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-azapi-update-resource?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-azapi-update-resource?ref=v1.0.0"
 
   type = "Microsoft.Storage/storageAccounts@2025-06-01"
   resource_id = provider::azapi::build_resource_id(module.resource_group.id,
@@ -332,7 +332,7 @@ module "patch_by_pieces" {
 
 ```hcl
 module "patch_and_read" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-azapi-update-resource?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-azapi-update-resource?ref=v1.0.0"
 
   type        = "Microsoft.Storage/storageAccounts@2025-06-01"
   resource_id = module.storage.id
@@ -356,7 +356,7 @@ output "effective_tls" {
 
 ```hcl
 module "patch_versioned" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-azapi-update-resource?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-azapi-update-resource?ref=v1.0.0"
 
   type        = "Microsoft.Network/publicIPAddresses@2024-05-01"
   resource_id = module.public_ip.id
@@ -373,7 +373,7 @@ module "patch_versioned" {
 
 ```hcl
 module "patch_with_retry" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-azapi-update-resource?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-azapi-update-resource?ref=v1.0.0"
 
   type        = "Microsoft.Storage/storageAccounts@2025-06-01"
   resource_id = module.storage.id
@@ -395,7 +395,7 @@ module "patch_with_retry" {
 
 ```hcl
 module "patch_strict" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-azapi-update-resource?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-azapi-update-resource?ref=v1.0.0"
 
   type        = "Microsoft.Storage/storageAccounts@2025-06-01"
   resource_id = module.storage.id
@@ -414,7 +414,7 @@ module "patch_strict" {
 
 ```hcl
 module "subnet_pe_policy" {
-  source = "git::https://github.com/microsoftexpert/tf-mod-azapi-update-resource?ref=v1.0.0"
+  source = "git::https://github.com/microsoftexpert/terraform-azapi-update-resource?ref=v1.0.0"
 
   type        = "Microsoft.Network/virtualNetworks/subnets@2024-05-01"
   resource_id = "${module.vnet.id}/subnets/snet-apps"
@@ -438,7 +438,7 @@ locals {
 }
 
 module "enforce_tls" {
-  source   = "git::https://github.com/microsoftexpert/tf-mod-azapi-update-resource?ref=v1.0.0"
+  source   = "git::https://github.com/microsoftexpert/terraform-azapi-update-resource?ref=v1.0.0"
   for_each = local.accounts
 
   type        = "Microsoft.Storage/storageAccounts@2025-06-01"
@@ -454,9 +454,9 @@ module "enforce_tls" {
 <summary><b>13 · 🏗️ End-to-end composition (mandatory) — create then patch</b></summary>
 
 ```hcl
-# 1) Create a storage account (owned by tf-mod-azapi-resource)
+# 1) Create a storage account (owned by terraform-azapi-resource)
 module "storage" {
-  source    = "git::https://github.com/microsoftexpert/tf-mod-azapi-resource?ref=v1.0.0"
+  source    = "git::https://github.com/microsoftexpert/terraform-azapi-resource?ref=v1.0.0"
   type      = "Microsoft.Storage/storageAccounts@2025-06-01"
   name      = "stcaseyorders001"
   parent_id = module.resource_group.id
@@ -466,7 +466,7 @@ module "storage" {
 
 # 2) A governance team enforces a property on it WITHOUT owning its lifecycle (this module)
 module "enforce_tls" {
-  source      = "git::https://github.com/microsoftexpert/tf-mod-azapi-update-resource?ref=v1.0.0"
+  source      = "git::https://github.com/microsoftexpert/terraform-azapi-update-resource?ref=v1.0.0"
   type        = "Microsoft.Storage/storageAccounts@2025-06-01"
   resource_id = module.storage.id # ← wired from output
   body        = { properties = { minimumTlsVersion = "TLS1_2", allowSharedKeyAccess = false } }
@@ -575,7 +575,7 @@ typed `variables.tf` and the service's own validation are the body guards.
 Authoring is **plan-only** (regulated-FI posture) — a human applies from a controlled CI context:
 
 ```bash
-cd tf-mod-azapi-update-resource
+cd terraform-azapi-update-resource
 terraform init -backend=false
 terraform validate
 terraform fmt -check -recursive
@@ -627,7 +627,7 @@ output      = {} # nothing exported by default
 - Terraform azapi provider — [`azapi_update_resource`](https://registry.terraform.io/providers/Azure/azapi/latest/docs/resources/update_resource) resource reference
 - azapi provider function — `build_resource_id` (compose a target ARM ID from pieces)
 - Azure Resource Manager template reference — `learn.microsoft.com/azure/templates/<RP>/<resource>`
-- Sibling modules — `tf-mod-azapi-resource` (creates the target), `tf-mod-azapi-resource-action`
+- Sibling modules — `terraform-azapi-resource` (creates the target), `terraform-azapi-resource-action`
 - `SCOPE.md` (this module)
 
 ---
